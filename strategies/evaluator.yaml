@@ -1,0 +1,29 @@
+# 评估器策略
+name: "评估器"
+version: "v2026.03"
+description: "每周评估策略执行效果，对比执行前后关键指标"
+
+trigger:
+  schedule: "0 20 * * 0"    # 每周日 20:00
+  on_demand: true
+
+params:
+  # 评估维度
+  metrics_to_evaluate:
+    - "health_score"
+    - "keyword_rankings"
+    - "ai_search_citation_rate"
+    - "content_engagement"
+  
+  # 评估窗口
+  compare_window_days: 7      # 对比最近7天 vs 前7天
+  min_data_points: 3          # 至少3个数据点才评估
+  
+  # 有效性判断
+  improvement_threshold: 0.05  # 提升超过5%算有效
+  decline_threshold: -0.05     # 下降超过5%算无效
+
+output:
+  format: "markdown"
+  include_before_after: true
+  include_effectiveness_label: true   # 有效/无效/待观察

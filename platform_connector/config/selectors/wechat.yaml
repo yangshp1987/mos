@@ -1,0 +1,39 @@
+# 微信公众号平台选择器配置
+# 微信文章阅读可委托 mcporter
+
+platform_id: wechat
+base_url: https://mp.weixin.qq.com
+
+# mcporter 可委托的操作
+mcporter_delegatable:
+  - read_article
+
+# 搜狗微信搜索（公开入口）
+search:
+  url_template: "https://weixin.sogou.com/weixin?type=2&query={keyword}"
+  result_items: ".news-list li"
+  result_title: ".txt-box h3 a"
+  result_link: ".txt-box h3 a"
+  result_summary: ".txt-info"
+  result_author: ".s-p .account"
+  result_time: ".s-p .s2"
+
+article_detail:
+  title: "#activity-name"
+  author: "#js_name"
+  publish_time: "#publish_time"
+  content: "#js_content"
+  read_count: "#readNum3"  # 需要认证后才可见
+  like_count: "#likeNum3"
+
+# 公众号后台 API（需要公众号管理员 Cookie）
+mp_api:
+  base_url: "https://mp.weixin.qq.com/cgi-bin"
+  endpoints:
+    get_articles: "/appmsgpublish?sub=list&search_field=null&begin={offset}&count={limit}"
+    get_article_stat: "/newmasssendpage?action=get_appmsg_ext&__biz={biz}&mid={mid}&idx={idx}"
+    get_user_info: "/settingpage?action=index&lang=zh_CN"
+
+user_profile:
+  follower_count: ".user_info .fans_num"
+  article_count: ".user_info .article_num"

@@ -1,0 +1,30 @@
+# 竞品追踪策略
+name: "竞品追踪"
+version: "v2026.03"
+description: "定期追踪竞品动态，自动发现新竞品"
+
+trigger:
+  schedule: "0 14 * * 0"    # 每周日 14:00
+  on_demand: true
+
+params:
+  # 追踪频率
+  track_frequency: "weekly"
+  
+  # 自动发现
+  auto_discovery_enabled: true
+  min_content_count_30d: 10
+  min_keyword_overlap: 2
+  observation_days: 7
+  max_auto_tracked: 10
+  
+  # 威胁评估
+  threat_thresholds:
+    high: 20      # 30天内容数 >= 20
+    medium: 10    # 30天内容数 >= 10
+    low: 0
+
+output:
+  include_insights: true
+  include_discoveries: true
+  max_discoveries_shown: 5

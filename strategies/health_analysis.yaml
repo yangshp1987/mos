@@ -1,0 +1,27 @@
+# 健康度分析策略
+name: "健康度分析"
+version: "v2026.03"
+description: "每日分析各平台健康度，检测异常并发出告警"
+
+trigger:
+  schedule: "0 18 * * *"    # 每日 18:00
+  on_demand: true
+
+params:
+  # 评分阈值
+  score_threshold_red: 40     # 红色警告
+  score_threshold_yellow: 60  # 黄色警告
+  
+  # 异常检测
+  anomaly_auto_notify: true
+  notify_channels: ["feishu"]
+  
+  # 趋势判断
+  trend_window_days: 7        # 趋势计算窗口
+  trend_threshold: 3          # 分数变化超过3分算趋势变化
+
+output:
+  format: "markdown"
+  include_details: true
+  include_anomalies: true
+  include_recommendations: true

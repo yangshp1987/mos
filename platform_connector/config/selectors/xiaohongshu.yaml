@@ -1,0 +1,44 @@
+# 小红书平台选择器配置
+# 小红书搜索/详情/发布可委托 mcporter
+
+platform_id: xiaohongshu
+base_url: https://www.xiaohongshu.com
+
+# mcporter 可委托的操作
+mcporter_delegatable:
+  - search_feeds
+  - get_feed_detail
+  - publish_content
+
+search:
+  url_template: "https://www.xiaohongshu.com/search_result?keyword={keyword}"
+  result_items: ".note-item"
+  result_title: ".title"
+  result_cover: ".cover img"
+  result_author: ".author-wrapper .name"
+  result_likes: ".like-wrapper .count"
+
+note_detail:
+  url_template: "https://www.xiaohongshu.com/explore/{note_id}"
+  title: ".title"
+  content: ".desc"
+  author: ".author-wrapper .name"
+  publish_time: ".date"
+  like_count: ".like-wrapper .count"
+  collect_count: ".collect-wrapper .count"
+  comment_count: ".chat-wrapper .count"
+  share_count: ".share-wrapper .count"
+
+comment:
+  list: ".comment-item"
+  author: ".name"
+  text: ".content"
+  time: ".time"
+  like_count: ".like-count"
+
+user_profile:
+  url_template: "https://www.xiaohongshu.com/user/profile/{user_id}"
+  follower_count: ".fans .count"
+  following_count: ".follows .count"
+  note_count: ".notes .count"
+  like_collect_count: ".liked .count"

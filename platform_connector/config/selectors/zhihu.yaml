@@ -1,0 +1,45 @@
+# 知乎平台选择器配置
+# 所有 CSS 选择器从此文件加载，不硬编码在 Python 中
+
+platform_id: zhihu
+base_url: https://www.zhihu.com
+
+search:
+  url_template: "https://www.zhihu.com/search?type=content&q={keyword}"
+  result_items: ".SearchResult-Card"
+  result_title: ".ContentItem-title a"
+  result_link: ".ContentItem-title a"
+  result_summary: ".ContentItem-summary"
+  result_author: ".AuthorInfo-name"
+  result_metrics: ".ContentItem-actions button"
+  pagination_next: ".Pagination-next"
+
+user_profile:
+  url_template: "https://www.zhihu.com/people/{user_id}"
+  follower_count: ".Profile-followStatus .NumberBoard-itemValue[title]"
+  following_count: ".Profile-followStatus .NumberBoard-itemValue[title]"
+  answer_count: ".Profile-mainColumnCount"
+  bio: ".ProfileHeader-headline"
+
+article:
+  url_template: "https://zhuanlan.zhihu.com/p/{article_id}"
+  title: ".Post-Title"
+  body: ".Post-RichTextContainer"
+  author: ".AuthorInfo-name"
+  publish_time: ".ContentItem-time"
+  view_count: ".Post-Header .ContentItem-time"
+  like_count: ".VoteButton--up"
+  comment_count: ".ContentItem-action[data-za-detail-view-element_name='Comment']"
+
+comment:
+  list: ".CommentContent"
+  author: ".CommentItemV2-meta .UserLink-link"
+  text: ".CommentContent"
+  time: ".CommentItemV2-time"
+  like_count: ".CommentItemV2-likeBtn"
+
+hotspot:
+  url: "https://www.zhihu.com/hot"
+  items: ".HotList-item"
+  title: ".HotList-itemTitle"
+  metrics: ".HotList-itemMetrics"

@@ -1,0 +1,47 @@
+# 抖音平台选择器配置
+# 抖音视频信息可委托 mcporter (parse_douyin_video_info)
+
+platform_id: douyin
+base_url: https://www.douyin.com
+
+# mcporter 可委托的操作
+mcporter_delegatable:
+  - parse_douyin_video_info
+
+search:
+  url_template: "https://www.douyin.com/search/{keyword}"
+  result_items: ".search-result-card"
+  result_title: ".title"
+  result_author: ".author-name"
+  result_likes: ".like-count"
+  result_cover: ".poster img"
+
+video_detail:
+  url_template: "https://www.douyin.com/video/{video_id}"
+  title: ".video-info-detail .title"
+  author: ".author-card .name"
+  publish_time: ".publish-time"
+  like_count: ".like-count"
+  comment_count: ".comment-count"
+  share_count: ".share-count"
+  collect_count: ".collect-count"
+
+comment:
+  list: ".comment-item"
+  author: ".name"
+  text: ".content"
+  time: ".time"
+  like_count: ".like-count"
+
+user_profile:
+  url_template: "https://www.douyin.com/user/{user_id}"
+  follower_count: ".follow-info .follower .count"
+  following_count: ".follow-info .following .count"
+  like_count: ".follow-info .like .count"
+  video_count: ".user-tab .count"
+
+hotspot:
+  url: "https://www.douyin.com/hot"
+  items: ".hot-list-item"
+  title: ".title"
+  hot_value: ".hot-value"

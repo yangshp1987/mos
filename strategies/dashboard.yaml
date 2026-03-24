@@ -1,0 +1,33 @@
+# 运营看板策略
+name: "运营看板"
+version: "v2026.03"
+description: "日报/周报自动生成与推送"
+
+trigger:
+  daily_report: "0 23 * * *"   # 每日 23:00 生成日报
+  weekly_report: "0 20 * * 0"  # 每周日 20:00 生成周报
+  on_demand: true
+
+params:
+  # 日报配置
+  daily:
+    include_health: true
+    include_keywords: true
+    include_ai_search: true
+    include_anomalies: true
+    include_competitor_brief: true
+    top_keywords_count: 5
+  
+  # 周报配置
+  weekly:
+    include_trend_analysis: true
+    include_competitor_comparison: true
+    include_strategy_review: true
+    include_next_week_plan: true
+  
+  # 推送
+  notify_channels: ["feishu"]
+  notify_on_anomaly: true     # 异常时额外通知
+
+output:
+  format: "markdown"

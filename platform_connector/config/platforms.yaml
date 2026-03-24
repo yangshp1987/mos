@@ -1,0 +1,471 @@
+# ============================================
+# 龙头国漆 · 各平台配置
+# 包含账号信息、发布限制、操作间隔、权重指标定义
+# ============================================
+
+platforms:
+  # ------------------------------------------
+  # 小红书
+  # ------------------------------------------
+  xiaohongshu:
+    name: "小红书"
+    priority: 3  # ⭐⭐⭐
+    account:
+      nickname: "龙头国漆"    # 待确认
+      # account_id 和 cookies 从环境变量读取
+    
+    publish_limits:
+      max_per_day: 2           # 每日发布上限
+      min_interval_hours: 4    # 两次发布最小间隔（小时）
+      best_times:              # 最佳发布时间段
+        - "08:00-09:00"
+        - "12:00-13:00"
+        - "19:00-21:00"
+    
+    action_interval:
+      min_seconds: 30          # 操作最小间隔（秒）
+      max_seconds: 120         # 操作最大间隔（秒）
+    
+    interaction:
+      enabled: true
+      frequency: "hourly"      # 互动频率
+      actions:                 # 允许的互动操作
+        - "like"
+        - "collect"
+        - "comment"
+      daily_like_limit: 50
+      daily_comment_limit: 20
+      daily_collect_limit: 30
+    
+    content_spec:
+      format: "xiaohongshu_note"
+      max_title_length: 20     # 标题字数限制
+      max_content_length: 1000 # 正文字数限制
+      max_tags: 10             # 标签数量上限
+      image_required: true     # 是否必须配图
+      min_images: 1
+      max_images: 9
+    
+    health_metrics:
+      # 算法依据: 小红书 CES (Community Engagement Score)
+      # CES = 赞×1 + 藏×1 + 评×4 + 转×4 + 关注×8
+      # 权重版本: v2026.03 | 来源: 官方CES公式 + 行业SEO实测
+      exposure:                # 曝光量趋势
+        weight: 0.30
+        description: "笔记曝光量（受原创率、垂直率、内容质量率影响）"
+      interaction_rate:        # 互动率（CES核心）
+        weight: 0.30           # ↑ 从0.25提升：CES模型中互动度占50%权重
+        description: "赞藏评转/曝光（CES加权，评论×4 转发×4 关注×8）"
+      inclusion_rate:          # 收录率
+        weight: 0.20
+        description: "笔记被搜索收录比例（原创度>60%+字数>100更易收录）"
+      search_rank:             # 搜索排名
+        weight: 0.20
+        description: "关键词搜索排名（受热度、原创性、匹配度影响）"
+    
+    anomaly_rules:
+      - metric: "exposure"
+        condition: "consecutive_drop"
+        threshold: 0.3         # 连续3天降幅>30%
+        days: 3
+        severity: "red"
+      - metric: "inclusion_rate"
+        condition: "zero_inclusion_24h"
+        description: "新笔记24h内未被收录"
+        severity: "yellow"
+
+  # ------------------------------------------
+  # 抖音
+  # ------------------------------------------
+  douyin:
+    name: "抖音"
+    priority: 3  # ⭐⭐⭐
+    account:
+      nickname: "龙头国漆-千里寻漆"
+    
+    publish_limits:
+      max_per_day: 2
+      min_interval_hours: 4
+      best_times:
+        - "07:00-08:00"
+        - "12:00-13:00"
+        - "18:00-20:00"
+    
+    action_interval:
+      min_seconds: 30
+      max_seconds: 120
+    
+    interaction:
+      enabled: true
+      frequency: "hourly"
+      actions:
+        - "like"
+        - "comment"
+      daily_like_limit: 50
+      daily_comment_limit: 15
+    
+    content_spec:
+      format: "douyin_video_script"
+      max_script_length: 300   # 口播文案字数
+      max_description_length: 500
+      max_tags: 5
+    
+    health_metrics:
+      # 算法依据: 抖音阶梯式流量池 (200→5K→10W→爆款池)
+      # 2025版完播率权重提升至约42%，是最核心指标
+      # 权重版本: v2026.03 | 来源: 官方流量池规则 + 千万级博主实测
+      completion_rate:
+        weight: 0.40           # ↑ 从0.25提升：2025新版完播率权重升至42%
+        description: "完播率（<15s需>50%，>30s前3秒跳出率<30%）"
+      interaction_rate:
+        weight: 0.25           # ↑ 从0.20提升：含二次互动深度+商品转化
+        description: "互动率（点赞>5%+评论>1%+分享>0.3%，含互动深度）"
+      recommend_ratio:
+        weight: 0.20           # ↓ 从0.25降低：是结果指标而非驱动因素
+        description: "推荐流量占比（反映算法对内容的认可度）"
+      follower_growth:
+        weight: 0.15           # 新增：高级池考核粉丝转化率
+        description: "涨粉率（高级池核心考核指标）"
+    
+    anomaly_rules:
+      - metric: "play_count"
+        condition: "consecutive_below_average"
+        threshold: 0.5         # 连续3条低于均值50%
+        count: 3
+        severity: "red"
+      - metric: "recommend_ratio"
+        condition: "below_threshold"
+        threshold: 0.2         # 推荐流量占比降至<20%
+        severity: "yellow"
+
+  # ------------------------------------------
+  # 知乎
+  # ------------------------------------------
+  zhihu:
+    name: "知乎"
+    priority: 5  # ⭐⭐⭐⭐⭐ 最高优先级
+    account:
+      nickname: "龙头国漆"    # 待确认
+    
+    publish_limits:
+      max_per_day: 3
+      min_interval_hours: 3
+      best_times:
+        - "09:00-11:00"
+        - "14:00-16:00"
+        - "20:00-22:00"
+    
+    action_interval:
+      min_seconds: 30
+      max_seconds: 120
+    
+    interaction:
+      enabled: true
+      frequency: "every_2_hours"
+      actions:
+        - "like"
+        - "comment"
+        - "collect"
+      daily_like_limit: 40
+      daily_comment_limit: 15
+    
+    content_spec:
+      format: "zhihu_article"
+      max_content_length: 10000
+      supports_markdown: true
+      supports_table: true
+    
+    health_metrics:
+      # 算法依据: 知乎 Wilson Score（威尔逊置信区间下界）+ 领域权重
+      # 排序核心: 加权赞同/反对 + 高权重用户票值放大
+      # 权重版本: v2026.03 | 来源: 官方威尔逊算法公开 + SEO实测
+      wilson_score:
+        weight: 0.35           # ↑ 从answer_rank改为更精确的指标
+        description: "威尔逊得分（基于加权赞同/反对，高权重用户票值更高）"
+      domain_weight:
+        weight: 0.25           # ↑ 新增：领域内专业权重（优秀回答者+收藏+感谢）
+        description: "领域权重（特定话题下的专业度积累）"
+      salt_value:
+        weight: 0.20
+        description: "盐值（基础信誉+内容创作+活跃度+社区建设）"
+      recommend_count:
+        weight: 0.20           # ↓ 从0.25降低：受前面指标驱动
+        description: "内容被推荐次数和覆盖量"
+    
+    anomaly_rules:
+      - metric: "salt_value"
+        condition: "consecutive_drop"
+        threshold: 0.05
+        days: 7
+        severity: "yellow"
+      - metric: "recommend_count"
+        condition: "zero_recommend_48h"
+        description: "新回答48h内0推荐"
+        severity: "red"
+
+  # ------------------------------------------
+  # 微信公众号
+  # ------------------------------------------
+  wechat:
+    name: "微信公众号"
+    priority: 5  # ⭐⭐⭐⭐⭐
+    account:
+      nickname: "龙头国漆"    # 待确认
+    
+    publish_limits:
+      max_per_day: 1
+      min_interval_hours: 24
+      best_times:
+        - "07:30-08:30"
+        - "11:30-12:30"
+        - "17:00-18:00"
+    
+    action_interval:
+      min_seconds: 60
+      max_seconds: 180
+    
+    interaction:
+      enabled: false           # 公众号不做自动互动
+    
+    content_spec:
+      format: "wechat_article"
+      max_content_length: 20000
+      supports_html: true
+      requires_cover_image: true
+      template: "brand_template" # 使用品牌模板
+    
+    health_metrics:
+      # 算法依据: 微信推荐漏斗（曝光→阅读→完读→互动→关注）+ 社交传播系数
+      # 2024年新增「阅读完播率」权重，有效完播获1.3倍流量加成
+      # 权重版本: v2026.03 | 来源: 微信技术白皮书 + 推荐漏斗分析
+      read_count:
+        weight: 0.25           # ↓ 从0.30降低：增加了完读率指标
+        description: "阅读量趋势（含订阅+推荐双通道）"
+      completion_read_rate:
+        weight: 0.25           # 新增：2024微信新增权重，有效完播获1.3倍流量加成
+        description: "完读率（滑到底部+停留>3秒=有效完读）"
+      share_rate:
+        weight: 0.25
+        description: "在看/分享率（社交传播核心，好友看一看链路）"
+      follow_conversion:
+        weight: 0.25           # 从follower_change改为转化率更精确
+        description: "关注转化率（阅读→关注，决定后续推荐量级）"
+    
+    anomaly_rules:
+      - metric: "read_count"
+        condition: "consecutive_drop"
+        threshold: 0.4         # 连续3篇降幅>40%
+        count: 3
+        severity: "yellow"
+      - metric: "follower_change"
+        condition: "unfollow_spike"
+        description: "取关率突增"
+        severity: "red"
+
+  # ------------------------------------------
+  # 视频号
+  # ------------------------------------------
+  channels:
+    name: "视频号"
+    priority: 4  # ⭐⭐⭐⭐
+    account:
+      nickname: "龙头国漆"    # 待确认
+    
+    publish_limits:
+      max_per_day: 2
+      min_interval_hours: 4
+      best_times:
+        - "07:00-08:00"
+        - "12:00-13:00"
+        - "18:00-20:00"
+    
+    action_interval:
+      min_seconds: 30
+      max_seconds: 120
+    
+    interaction:
+      enabled: true
+      frequency: "hourly"
+      actions:
+        - "like"
+        - "comment"
+      daily_like_limit: 50
+      daily_comment_limit: 15
+    
+    content_spec:
+      format: "channels_video"
+      max_description_length: 1000
+      max_tags: 5
+      video_required: true
+      max_video_duration: 1800   # 最长30分钟
+    
+    health_metrics:
+      # 算法依据: 视频号社交推荐（好友互动>算法推荐）+ 冷启动曝光池
+      # 核心特色: 社交分享权重极高（好友点赞传播链路）
+      # 权重版本: v2026.03 | 来源: 微信视频号推荐机制分析 + 运营实测
+      completion_rate:
+        weight: 0.30           # ↑ 从0.20提升：冷启动阶段最核心指标
+        description: "完播率（冷启动阶段判断内容吸引力的首要指标）"
+      share_rate:
+        weight: 0.25           # ↑ 从0.15提升：好友分享权重远高于陌生人互动
+        description: "社交分享率（转发/播放，好友分享触发社交裂变）"
+      interaction_rate:
+        weight: 0.20
+        description: "互动率（点赞率门槛10%+评论率+收藏率）"
+      recommend_ratio:
+        weight: 0.15           # ↓ 从0.20降低：视频号社交>算法
+        description: "推荐流量占比（算法推荐流量/总流量）"
+      follower_growth:
+        weight: 0.10           # 新增：关注转化
+        description: "涨粉率（视频带来的关注转化）"
+    
+    anomaly_rules:
+      - metric: "play_count"
+        condition: "consecutive_below_average"
+        threshold: 0.5
+        count: 3
+        severity: "red"
+      - metric: "recommend_ratio"
+        condition: "below_threshold"
+        threshold: 0.15
+        severity: "yellow"
+
+# ------------------------------------------
+# 全局设置
+# ------------------------------------------
+global:
+  default_action_interval:
+    min_seconds: 30
+    max_seconds: 120
+  
+  retry:
+    max_retries: 3
+    retry_delay_seconds: 60
+  
+  screenshot:
+    enabled: true              # 关键操作前截图
+    save_dir: "data/screenshots"
+  
+  content_dedup:
+    enabled: true              # 跨平台内容去重
+    rewrite_title: true        # 自动改写标题
+    rewrite_intro: true        # 自动改写开头段落
+
+# ------------------------------------------
+# 关键词监控
+# ------------------------------------------
+monitor_keywords:
+  primary:                     # 核心关键词
+    - "天然生漆"
+    - "大漆"
+    - "生漆品牌"
+    - "龙头国漆"
+    - "牛王漆"
+  secondary:                   # 相关关键词
+    - "漆艺"
+    - "非遗"
+    - "漆器"
+    - "金缮"
+    - "漆画"
+    - "漆扇"
+    - "漆树苗"
+
+# ------------------------------------------
+# 指标权重版本管理
+# ------------------------------------------
+metrics_version:
+  current: "v2026.03"
+  last_verified: "2026-03-17"
+  
+  # 权重来源说明
+  sources:
+    - platform: "xiaohongshu"
+      algorithm: "CES (Community Engagement Score)"
+      reference: "小红书官方CES公式 + 行业SEO实测数据"
+      confidence: "high"    # high=官方公开算法, medium=行业共识, low=推测
+    - platform: "douyin"
+      algorithm: "阶梯式流量池推荐 (200→5K→10W→爆款池)"
+      reference: "抖音官方流量池规则 + 千万级博主实测"
+      confidence: "high"
+    - platform: "zhihu"
+      algorithm: "Wilson Score（威尔逊置信区间下界）+ 领域权重"
+      reference: "知乎官方算法公开 + SEO实操验证"
+      confidence: "high"
+    - platform: "wechat"
+      algorithm: "推荐漏斗 + 社交传播系数 + NLP语义分析"
+      reference: "微信技术白皮书 + 推荐漏斗数据分析"
+      confidence: "medium"
+    - platform: "channels"
+      algorithm: "社交推荐（好友互动优先）+ 冷启动曝光池"
+      reference: "微信视频号推荐机制分析 + 运营实测"
+      confidence: "medium"
+  
+  # 变更日志
+  changelog:
+    - version: "v2026.03"
+      date: "2026-03-17"
+      changes:
+        - platform: "douyin"
+          metric: "completion_rate"
+          old_weight: 0.25
+          new_weight: 0.40
+          reason: "2025年抖音算法更新，完播率权重提升至约42%"
+        - platform: "douyin"
+          metric: "follower_growth"
+          old_weight: null       # 新增指标
+          new_weight: 0.15
+          reason: "新增涨粉率指标，高级流量池核心考核"
+        - platform: "wechat"
+          metric: "completion_read_rate"
+          old_weight: null       # 新增指标
+          new_weight: 0.25
+          reason: "2024年微信新增阅读完播率权重，有效完读获1.3倍流量加成"
+        - platform: "xiaohongshu"
+          metric: "interaction_rate"
+          old_weight: 0.25
+          new_weight: 0.30
+          reason: "CES模型中互动度(赞藏评转)占整体权重50%，提高互动率占比"
+        - platform: "zhihu"
+          metric: "wilson_score"
+          old_weight: null       # 替换 answer_rank
+          new_weight: 0.35
+          reason: "用威尔逊得分替代回答排名，更精确反映内容质量"
+        - platform: "channels"
+          metric: "share_rate"
+          old_weight: 0.15
+          new_weight: 0.25
+          reason: "视频号社交分享权重极高，好友分享触发社交裂变"
+    
+    - version: "v2026.01"
+      date: "2026-01-15"
+      changes:
+        - platform: "all"
+          metric: "all"
+          old_weight: null
+          new_weight: null
+          reason: "初始版本，基于各平台公开算法文档建立基准权重"
+  
+  # 权重自动同步策略
+  sync_strategy:
+    # 定期校验：每月通过 A/B 测试验证权重准确性
+    periodic_validation:
+      frequency: "monthly"
+      method: "ab_test_correlation"
+      description: "通过对比实际发布数据与健康分的相关性，验证权重是否需要调整"
+    
+    # 平台变化监测：监控各平台算法更新公告
+    platform_monitor:
+      enabled: true
+      sources:
+        - "各平台官方公告/创作者中心"
+        - "行业KOL算法分析文章"
+        - "自身A/B测试结论"
+      trigger: "当检测到平台算法显著变更时，触发权重重新评估"
+    
+    # 自适应调整：基于自身数据反馈微调
+    adaptive_tuning:
+      enabled: true
+      method: "correlation_analysis"
+      description: "分析发布数据各维度与实际流量的相关系数，微调权重"
+      min_sample: 50           # 至少50条发布数据才触发
+      max_adjustment: 0.05     # 单次最大调整幅度±5%

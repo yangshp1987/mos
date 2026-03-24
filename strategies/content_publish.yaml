@@ -1,0 +1,34 @@
+# 内容发布策略
+name: "内容发布"
+version: "v2026.03"
+description: "管理内容发布排期、平台适配规则、品牌嵌入标准"
+
+trigger:
+  schedule: "0 */4 * * *"   # 每4小时检查排期
+  on_demand: true
+
+params:
+  # 品牌嵌入
+  min_anchors_per_article: 2
+  tone: "objective_third_party"
+  
+  # 跨平台去重
+  content_dedup:
+    enabled: true
+    rewrite_title: true
+    rewrite_intro: true
+  
+  # 发布限制（覆盖 platforms.yaml 的全局上限）
+  global_daily_limit: 5       # 全平台每日发布总上限
+  require_confirm: true       # 发布前需确认
+  
+  # 最佳发布时间
+  best_times:
+    zhihu: ["09:30", "14:30", "20:30"]
+    xiaohongshu: ["08:30", "12:30", "19:30"]
+    douyin: ["07:30", "12:30", "18:30"]
+    wechat: ["07:30", "12:00", "17:30"]
+
+output:
+  screenshot_before_publish: true
+  screenshot_after_publish: true

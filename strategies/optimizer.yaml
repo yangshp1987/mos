@@ -1,0 +1,40 @@
+# 优化器策略
+name: "优化器"
+version: "v2026.03"
+description: "根据评估结果和A/B测试结论，自动微调策略参数"
+
+trigger:
+  schedule: "0 21 * * 0"    # 每周日 21:00（评估器之后）
+  on_demand: true
+
+params:
+  # 调整约束
+  max_adjustment_per_round: 0.05  # 单次最大调整幅度 ±5%
+  min_confidence: 0.8             # 最小信心度才执行调整
+  
+  # 可优化的参数
+  tunable_params:
+    - name: "publish_times"
+      source: "content_publish.yaml"
+      key: "params.best_times"
+    - name: "health_thresholds"
+      source: "health_analysis.yaml"
+      key: "params.score_threshold_yellow"
+  
+  # 优化方向
+  optimization_goals:
+    - metric: "health_score"
+      direction: "maximize"
+    - metric: "ai_citation_rate"
+      direction: "maximize"
+    - metric: "content_engagement"
+      direction: "maximize"
+  
+  # 安全机制
+  require_approval: true          # 优化建议需人工确认
+  rollback_on_decline: true       # 指标下降时自动回滚
+
+output:
+  format: "markdown"
+  include_reasoning: true
+  include_rollback_plan: true

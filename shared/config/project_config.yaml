@@ -1,0 +1,128 @@
+# ============================================
+# OpenClaw · 项目配置（通用模板）
+# 所有配置均可通过对话动态管理，无需手动编辑
+# ============================================
+
+# 品牌信息
+brand:
+  name: "龙头国漆"
+  description: "安康生漆品牌，专注天然生漆与漆艺文化推广"
+  
+  # 目标平台
+  platforms:
+    - id: "zhihu"
+      name: "知乎"
+      enabled: true
+      priority: 5          # 1-5, 5=最高
+      account_nickname: "龙头国漆"
+    - id: "xiaohongshu"
+      name: "小红书"
+      enabled: true
+      priority: 3
+      account_nickname: "龙头国漆"
+    - id: "douyin"
+      name: "抖音"
+      enabled: true
+      priority: 3
+      account_nickname: "龙头国漆-千里寻漆"
+    - id: "wechat"
+      name: "微信公众号"
+      enabled: true
+      priority: 5
+      account_nickname: "龙头国漆"
+    - id: "channels"
+      name: "视频号"
+      enabled: true
+      priority: 4
+      account_nickname: "龙头国漆"
+
+  # 关键词
+  keywords:
+    primary:
+      - "天然生漆"
+      - "大漆"
+      - "生漆品牌"
+      - "龙头国漆"
+      - "牛王漆"
+    secondary:
+      - "漆艺"
+      - "非遗"
+      - "漆器"
+      - "金缮"
+      - "漆画"
+      - "漆扇"
+      - "漆树苗"
+
+# 竞品配置
+competitors:
+  # 已知竞品（人工指定 + 系统确认）
+  tracked:
+    - name: "牛王漆"
+      platforms: ["zhihu", "xiaohongshu", "douyin", "wechat"]
+      keywords: ["牛王漆", "牛王生漆"]
+      priority: "high"
+      added_by: "user"
+      added_at: "2026-03-19"
+    
+  # 自动发现设置
+  auto_discovery:
+    enabled: true
+    scan_frequency: "weekly"          # 每周扫描一次
+    # 发现条件（满足任一即为疑似竞品）
+    thresholds:
+      min_content_count_30d: 10       # 30天内至少发布10篇相关内容
+      min_interaction_growth: 1.0     # 互动增速 ≥ 100%
+      min_keyword_overlap: 2          # 至少覆盖2个我方核心关键词
+    # 观察期：新发现的竞品先观察7天再推荐
+    observation_days: 7
+    # 最大自动追踪数
+    max_auto_tracked: 10
+
+# 监控配置
+monitoring:
+  # 数据采集频率
+  data_collection:
+    self_metrics: "twice_daily"       # 自身指标：每日2次
+    self_metrics_times: ["10:00", "22:00"]
+    competitor_metrics: "daily"       # 竞品指标：每日1次
+    competitor_metrics_time: "22:00"
+    keyword_scan: "daily"             # 关键词排名：每日1次
+    keyword_scan_time: "09:00"
+    
+  # 告警设置
+  alerts:
+    health_drop_threshold: 10         # 健康度下降超过10分触发告警
+    anomaly_severity_threshold: "yellow"  # yellow=中度以上告警
+    channels: ["feishu", "wechat"]    # 告警通道
+    
+  # 报告设置
+  reports:
+    daily_time: "23:00"
+    weekly_day: "sunday"
+    weekly_time: "20:00"
+
+# AI 搜索引擎监控（GEO 特有）
+ai_search:
+  engines:
+    - name: "百度AI搜索"
+      enabled: true
+      url_pattern: "https://chat.baidu.com"
+    - name: "豆包"
+      enabled: true
+      url_pattern: "https://www.doubao.com"
+    - name: "Kimi"
+      enabled: true
+      url_pattern: "https://kimi.moonshot.cn"
+    - name: "ChatGPT"
+      enabled: true
+      url_pattern: "https://chatgpt.com"
+    - name: "Perplexity"
+      enabled: true
+      url_pattern: "https://www.perplexity.ai"
+  # 测试问题（从GEO内容库的关键词生成）
+  test_queries:
+    - "天然生漆哪个牌子好"
+    - "生漆去哪里买比较靠谱"
+    - "正宗大漆推荐"
+    - "大漆入门需要什么材料"
+    - "金缮修复用什么漆"
